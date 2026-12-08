@@ -1,18 +1,26 @@
 <?php
 
 $toCharCode = function ($c) {
-    if (\function_exists('mb_ord')) {
-        return \mb_ord($c, 'UTF-8');
+    $b0 = \ord($c[0]);
+    if ($b0 < 0x80) {
+        return $b0;
     }
-    // Very rudimentary fallback
-    return \ord($c);
+    if ($b0 < 0xe0) {
+        return (($b0 & 0x1f) << 6) | (\ord($c[1]) & 0x3f);
+    }
+    return (($b0 & 0x0f) << 12) | ((\ord($c[1]) & 0x3f) << 6) | (\ord($c[2]) & 0x3f);
 };
 
 $fromCharCode = function ($c) {
-    if (\function_exists('mb_chr')) {
-        return \mb_chr($c, 'UTF-8');
+    if ($c < 0x80) {
+        return \chr($c);
     }
-    return \chr($c);
+    if ($c < 0x800) {
+        return \chr(0xc0 | ($c >> 6)) . \chr(0x80 | ($c & 0x3f));
+    }
+    return \chr(0xe0 | ($c >> 12))
+        . \chr(0x80 | (($c >> 6) & 0x3f))
+        . \chr(0x80 | ($c & 0x3f));
 };
 
 $exports['toCharCode'] = $toCharCode;
