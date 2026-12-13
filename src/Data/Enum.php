@@ -12,15 +12,14 @@ $toCharCode = function ($c) {
 };
 
 $fromCharCode = function ($c) {
+    $c &= 0xffff;
     if ($c < 0x80) {
         return \chr($c);
     }
     if ($c < 0x800) {
         return \chr(0xc0 | ($c >> 6)) . \chr(0x80 | ($c & 0x3f));
     }
-    return \chr(0xe0 | ($c >> 12))
-        . \chr(0x80 | (($c >> 6) & 0x3f))
-        . \chr(0x80 | ($c & 0x3f));
+    return \chr(0xe0 | ($c >> 12)) . \chr(0x80 | (($c >> 6) & 0x3f)) . \chr(0x80 | ($c & 0x3f));
 };
 
 $exports['toCharCode'] = $toCharCode;
